@@ -1,0 +1,12 @@
+10:32 opening phpMyAdmin
+10:40 creating database in phpMyAdmin
+10:50 integrating database
+11:16 troubleshooting
+11:27 troubleshooting
+11:43 troubleshooting
+11:50 troubleshooting
+12:10am troubleshooting
+1:21am Finish
+10:30am importing database
+10:35am troubleshooting
+10:55 done

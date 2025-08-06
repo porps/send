@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Travel Management</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- Font Awesome CSS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+      body {
+          background-color: #f8f9fa;
+          font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+          margin: 0;
+          padding: 0;
+      }
+
+      /* Sidebar Styles */
+      .sidebar {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 280px;
+          height: 100vh;
+          background-color: #ffffff;
+          border-right: 1px solid #e5e7eb;
+          z-index: 1000;
+          overflow-y: auto;
+      }
+
+      .sidebar-header {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 16px 20px;
+          border-bottom: 1px solid #e5e7eb;
+      }
+
+      .sidebar-header i {
+          font-size: 24px;
+          color: #374151;
+      }
+
+      .sidebar-header span {
+          font-weight: 600;
+          font-size: 18px;
+          color: #111827;
+      }
+
+      .sidebar-search {
+          padding: 16px 20px;
+      }
+
+      .sidebar-search input {
+          width: 100%;
+          padding: 8px 12px;
+          border: 1px solid #d1d5db;
+          border-radius: 6px;
+          font-size: 14px;
+          background-color: #f9fafb;
+      }
+
+      .sidebar-search input:focus {
+          outline: none;
+          border-color: #ff6b35;
+          box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+      }
+
+      .sidebar-nav {
+          padding: 8px 16px;
+      }
+
+      .nav-item {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 12px 16px;
+          margin: 2px 0;
+          border-radius: 8px;
+          text-decoration: none;
+          color: #6b7280;
+          font-size: 14px;
+          font-weight: 500;
+          cursor: pointer;
+          transition: all 0.2s ease;
+          border: none;
+          background: none;
+          width: 100%;
+          text-align: left;
+      }
+
+      .nav-item:hover {
+          background-color: #f3f4f6;
+          color: #374151;
+      }
+
+      .nav-item.active {
+          background-color: #ff6b35;
+          color: #ffffff;
+      }
+
+      .nav-item i {
+          font-size: 18px;
+          width: 20px;
+          text-align: center;
+      }
+
+      /* Main Content */
+      .main-content {
+          margin-left: 280px;
+          padding: 24px;
+          min-height: 100vh;
+      }
+
+      .content-header {
+          margin-bottom: 24px;
+      }
+
+      .content-title {
+          font-size: 28px;
+          font-weight: 700;
+          color: #111827;
+          margin: 0 0 8px 0;
+      }
+
+      .content-subtitle {
+          font-size: 16px;
+          color: #6b7280;
+          margin: 0;
+      }
+
+      /* Chart Cards */
+      .chart-card {
+          background: #ffffff;
+          border: 1px solid #e5e7eb;
+          border-radius: 12px;
+          padding: 24px;
+          margin-bottom: 24px;
+      }
+
+      .chart-title {
+          font-size: 20px;
+          font-weight: 600;
+          color: #111827;
+          margin: 0 0 8px 0;
+      }
+
+      .chart-subtitle {
+          font-size: 14px;
+          color: #6b7280;
+          margin: 0 0 20px 0;
+      }
+
+      .chart-container {
+          position: relative;
+          height: 300px;
+          width: 100%;
+      }
+
+      /* Expense Details */
+      .expense-item {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 12px 0;
+          border-bottom: 1px solid #f3f4f6;
+      }
+
+      .expense-item:last-child {
+          border-bottom: none;
+          padding-top: 16px;
+          margin-top: 8px;
+          border-top: 1px solid #e5e7eb;
+      }
+
+      .expense-label {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          font-size: 14px;
+          color: #374151;
+      }
+
+      .expense-color-dot {
+          width: 12px;
+          height: 12px;
+          border-radius: 50%;
+      }
+
+      .expense-amount {
+          font-weight: 600;
+          color: #111827;
+          font-size: 14px;
+      }
+
+      .total-expense {
+          font-size: 18px;
+          font-weight: 700;
+          color: #111827;
+      }
+
+      /* Travel Statistics */
+      .travel-stat-item {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 12px 0;
+          border-bottom: 1px solid #f3f4f6;
+      }
+
+      .travel-stat-item:last-child {
+          border-bottom: none;
+      }
+
+      .travel-stat-label {
+          color: #6b7280;
+          font-size: 14px;
+          text-transform: capitalize;
+      }
+
+      .travel-stat-value {
+          font-weight: 600;
+          color: #111827;
+          font-size: 14px;
+      }
+
+      /* Mobile Responsiveness */
+      @media (max-width: 768px) {
+          .sidebar {
+              transform: translateX(-100%);
+              transition: transform 0.3s ease;
+          }
+
+          .sidebar.show {
+              transform: translateX(0);
+          }
+
+          .main-content {
+              margin-left: 0;
+              padding: 16px;
+          }
+
+          .mobile-toggle {
+              display: block;
+              position: fixed;
+              top: 16px;
+              left: 16px;
+              z-index: 1001;
+              background: #ffffff;
+              border: 1px solid #e5e7eb;
+              border-radius: 8px;
+              padding: 8px;
+              cursor: pointer;
+          }
+      }
+
+      .mobile-toggle {
+          display: none;
+      }
+
+      .sidebar-overlay {
+          display: none;
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background: rgba(0, 0, 0, 0.5);
+          z-index: 999;
+      }
+
+      @media (max-width: 768px) {
+          .sidebar-overlay.show {
+              display: block;
+          }
+      }
+  </style>
+</head>
+<body>
+  <!-- Mobile Toggle Button -->
+  <button class="mobile-toggle" onclick="toggleSidebar()">
+      <i class="bi bi-list"></i>
+  </button>
+
+  <!-- Sidebar Overlay for Mobile -->
+  <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+  <!-- Sidebar -->
+  <nav class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+          <i class="bi bi-wallet2"></i>
+          <span>FinanceHub</span>
+      </div>
+      
+      <div class="sidebar-search">
+          <input type="text" placeholder="Search" />
+      </div>
+      
+      <div class="sidebar-nav">
+          <button class="nav-item" onclick="navigateTo('dashboard.html')">
+              <i class="bi bi-grid"></i>
+              <span>Dashboard</span>
+          </button>
+          <button class="nav-item" onclick="navigateTo('general-ledger.html')">
+              <i class="bi bi-journal-text"></i>
+              <span>General Ledger</span>
+          </button>
+          <button class="nav-item active" onclick="navigateTo('travel-management.html')">
+              <i class="bi bi-airplane"></i>
+              <span>Travel Management</span>
+          </button>
+          <button class="nav-item" onclick="navigateTo('accounts-receivable.html')">
+              <i class="bi bi-arrow-down-circle"></i>
+              <span>Accounts Receivable</span>
+          </button>
+          <button class="nav-item" onclick="navigateTo('accounts-payable.html')">
+              <i class="bi bi-arrow-up-circle"></i>
+              <span>Accounts Payable</span>
+          </button>
+          <button class="nav-item" onclick="navigateTo('asset-accounting.html')">
+              <i class="bi bi-building"></i>
+              <span>Asset Accounting</span>
+          </button>
+          <button class="nav-item" onclick="navigateTo('bank-accounting.html')">
+              <i class="bi bi-bank"></i>
+              <span>Bank Accounting</span>
+          </button>
+      </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+      <div class="content-header">
+          <h1 class="content-title">Travel Management</h1>
+          <p class="content-subtitle">Manage travel expenses and employee trips</p>
+      </div>
+
+      <!-- Travel Expense Chart -->
+      <div class="chart-card">
+          <h3 class="chart-title">Travel Expense Breakdown</h3>
+          <p class="chart-subtitle">Financial position and performance metrics</p>
+          <div class="chart-container">
+              <canvas id="travelExpenseChart"></canvas>
+          </div>
+      </div>
+
+      <!-- Bottom Row with Expense Details and Travel Stats -->
+      <div class="row g-4">
+          <div class="col-lg-6">
+              <div class="chart-card">
+                  <h3 class="chart-title">Expense Details</h3>
+                  <div class="expense-list" id="expenseDetails">
+                      <div class="expense-item">
+                          <div class="expense-label">
+                              <span class="expense-color-dot" style="background-color: #667eea;"></span>
+                              <span>Flights</span>
+                          </div>
+                          <span class="expense-amount">$1,800</span>
+                      </div>
+                      <div class="expense-item">
+                          <div class="expense-label">
+                              <span class="expense-color-dot" style="background-color: #ff6b35;"></span>
+                              <span>Hotels</span>
+                          </div>
+                          <span class="expense-amount">$1,500</span>
+                      </div>
+                      <div class="expense-item">
+                          <div class="expense-label">
+                              <span class="expense-color-dot" style="background-color: #22c55e;"></span>
+                              <span>Meals</span>
+                          </div>
+                          <span class="expense-amount">$800</span>
+                      </div>
+                      <div class="expense-item">
+                          <div class="expense-label">
+                              <span class="expense-color-dot" style="background-color: #f7931e;"></span>
+                              <span>Transport</span>
+                          </div>
+                          <span class="expense-amount">$600</span>
+                      </div>
+                      <div class="expense-item">
+                          <div class="expense-label">
+                              <span class="expense-color-dot" style="background-color: #764ba2;"></span>
+                              <span>Other</span>
+                          </div>
+                          <span class="expense-amount">$800</span>
+                      </div>
+                      <div class="expense-item">
+                          <div class="expense-label fw-bold">TOTAL</div>
+                          <span class="total-expense">$5,500</span>
+                      </div>
+                  </div>
+              </div>
+          </div>
+          <div class="col-lg-6">
+              <div class="chart-card">
+                  <h3 class="chart-title">Travel Statistics</h3>
+                  <div class="travel-stats-list">
+                      <div class="travel-stat-item">
+                          <span class="travel-stat-label">Total trips</span>
+                          <span class="travel-stat-value">6</span>
+                      </div>
+                      <div class="travel-stat-item">
+                          <span class="travel-stat-label">Business days</span>
+                          <span class="travel-stat-value">11</span>
+                      </div>
+                      <div class="travel-stat-item">
+                          <span class="travel-stat-label">Employees traveled</span>
+                          <span class="travel-stat-value">20</span>
+                      </div>
+                      <div class="travel-stat-item">
+                          <span class="travel-stat-label">Avg cost per employee</span>
+                          <span class="travel-stat-value">$376</span>
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </div>
+      <!-- Add Travel Expense Form -->
+<!-- Add Travel Expense Form (Styled + AJAX) -->
+<div class="chart-card mt-4">
+  <h3 class="chart-title">Add Travel Expenses</h3>
+  <form id="addExpenseForm">
+    <div class="row g-3 mb-3">
+      <div class="col-md-6">
+        <label class="form-label">Flights</label>
+        <input type="number" class="form-control" name="Flights" placeholder="0.00" step="0.01" min="0">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Hotels</label>
+        <input type="number" class="form-control" name="Hotels" placeholder="0.00" step="0.01" min="0">
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-md-6">
+        <label class="form-label">Meals</label>
+        <input type="number" class="form-control" name="Meals" placeholder="0.00" step="0.01" min="0">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Transport</label>
+        <input type="number" class="form-control" name="Transport" placeholder="0.00" step="0.01" min="0">
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-md-6">
+        <label class="form-label">Others</label>
+        <input type="number" class="form-control" name="Others" placeholder="0.00" step="0.01" min="0">
+      </div>
+    </div>
+
+    <hr>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Employees on this trip</label>
+        <input type="number" class="form-control" name="employees" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Business Days</label>
+        <input type="number" class="form-control" name="business_days" required>
+      </div>
+    </div>
+
+    <div class="mt-4 d-flex justify-content-end">
+      <button type="submit" class="btn" style="background-color: #fd7e14; color: white;">
+        <i class="bi bi-send-fill me-1"></i> Submit Expenses
+      </button>
+    </div>
+    <div id="formFeedback" class="mt-3 text-success" style="display:none;">
+      <i class="bi bi-check-circle-fill me-2"></i>Expenses successfully added!
+    </div>
+  </form>
+</div>
+
+
+
+  </main>
+
+  <!-- Chart.js -->
+ <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+function navigateTo(page) {
+  document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+  event.target.closest('.nav-item').classList.add('active');
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  fetch('get_expenses.php')
+    .then(res => res.json())
+    .then(data => {
+      const labels = data.map(item => item.category);
+      const amounts = data.map(item => parseFloat(item.amount));
+      const colors = ['#667eea', '#ff6b35', '#22c55e', '#f7931e', '#764ba2'];
+
+      // Render the chart
+      const chartCanvas = document.getElementById('travelExpenseChart').getContext('2d');
+      new Chart(chartCanvas, {
+        type: 'doughnut',
+        data: {
+          labels: labels,
+          datasets: [{
+            data: amounts,
+            backgroundColor: colors,
+            borderColor: '#ffffff',
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '70%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                usePointStyle: true,
+                padding: 20,
+                color: '#374151'
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: function (context) {
+                  return context.label + ': $' + context.parsed.toLocaleString();
+                }
+              }
+            }
+          }
+        }
+      });
+
+// Fetch and update travel statistics
+fetch('get_stats.php')
+  .then(res => res.json())
+  .then(stats => {
+    if (!stats) return;
+
+    const statItems = document.querySelectorAll('.travel-stat-item');
+    statItems[0].querySelector('.travel-stat-value').textContent = stats.total_trips;
+    statItems[1].querySelector('.travel-stat-value').textContent = stats.business_days;
+    statItems[2].querySelector('.travel-stat-value').textContent = stats.employees_traveled;
+    statItems[3].querySelector('.travel-stat-value').textContent = `$${parseFloat(stats.avg_cost).toLocaleString()}`;
+  });
+
+
+      // Render expense details list
+      const expenseContainer = document.getElementById('expenseDetails');
+      expenseContainer.innerHTML = ""; // Clear existing content
+      let total = 0;
+
+      data.forEach((item, index) => {
+        total += parseFloat(item.amount);
+        const div = document.createElement('div');
+        div.className = 'expense-item';
+        div.innerHTML = `
+          <div class="expense-label">
+            <span class="expense-color-dot" style="background-color: ${colors[index % colors.length]};"></span>
+            <span>${item.category}</span>
+          </div>
+          <span class="expense-amount">$${parseFloat(item.amount).toLocaleString()}</span>
+        `;
+        expenseContainer.appendChild(div);
+      });
+
+      // Add total row
+      const totalDiv = document.createElement('div');
+      totalDiv.className = 'expense-item';
+      totalDiv.innerHTML = `
+        <div class="expense-label fw-bold">TOTAL</div>
+        <span class="total-expense">$${total.toLocaleString()}</span>
+      `;
+      expenseContainer.appendChild(totalDiv);
+    });
+});
+</script>
+<script>
+document.getElementById("addExpenseForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+
+  const form = e.target;
+  const formData = new FormData(form);
+
+  fetch("add-expense.php", {
+    method: "POST",
+    body: formData
+  })
+    .then(res => res.text())
+    .then(response => {
+      // Show success message
+      document.getElementById("formFeedback").style.display = "block";
+
+      // Optionally reset the form
+      form.reset();
+
+      // Refresh chart & stats without reloading
+      refreshChartAndStats();
+    })
+    .catch(error => {
+      console.error("Error:", error);
+    });
+});
+
+function refreshChartAndStats() {
+  // Re-fetch chart and stats logic already exists in DOMContentLoaded — reuse it
+  location.reload(); // You can change this later to smarter chart-only reload
+}
+</script>
+<script>
+document.getElementById("addRowBtn").addEventListener("click", function () {
+  const row = document.createElement("div");
+  row.className = "row g-3 expense-row mb-2";
+  row.innerHTML = `
+    <div class="col-md-5">
+      <input type="text" class="form-control" name="category[]" placeholder="e.g. Meals, Transport" required>
+    </div>
+    <div class="col-md-5">
+      <input type="number" class="form-control" name="amount[]" required>
+    </div>
+    <div class="col-md-2 d-flex align-items-end">
+      <button type="button" class="btn btn-danger remove-row w-100">Remove</button>
+    </div>
+  `;
+  document.getElementById("expenseRows").appendChild(row);
+});
+
+document.getElementById("expenseRows").addEventListener("click", function (e) {
+  if (e.target.classList.contains("remove-row")) {
+    e.target.closest(".expense-row").remove();
+  }
+});
+
+document.getElementById("addExpenseForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  const form = e.target;
+  const formData = new FormData(form);
+
+  fetch("add-expense.php", {
+    method: "POST",
+    body: formData
+  })
+    .then(res => res.text())
+    .then(response => {
+      document.getElementById("formFeedback").style.display = "block";
+      form.reset();
+      document.getElementById("expenseRows").innerHTML = ""; // clear all dynamic rows
+      // Reload or update chart/stats
+      location.reload();
+    })
+    .catch(error => {
+      console.error("Error:", error);
+    });
+});
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>General Ledger Accounting</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- Font Awesome CSS (for card icons) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+      body {
+          background-color: #f8f9fa;
+          font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+          margin: 0;
+          padding: 0;
+      }
+
+      /* Sidebar Styles */
+      .sidebar {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 280px;
+          height: 100vh;
+          background-color: #ffffff;
+          border-right: 1px solid #e5e7eb;
+          z-index: 1000;
+          overflow-y: auto;
+      }
+
+      .sidebar-header {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 16px 20px;
+          border-bottom: 1px solid #e5e7eb;
+      }
+
+      .sidebar-header i {
+          font-size: 24px;
+          color: #374151;
+      }
+
+      .sidebar-header span {
+          font-weight: 600;
+          font-size: 18px;
+          color: #111827;
+      }
+
+      .sidebar-search {
+          padding: 16px 20px;
+      }
+
+      .sidebar-search input {
+          width: 100%;
+          padding: 8px 12px;
+          border: 1px solid #d1d5db;
+          border-radius: 6px;
+          font-size: 14px;
+          background-color: #f9fafb;
+      }
+
+      .sidebar-search input:focus {
+          outline: none;
+          border-color: #ff6b35;
+          box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+      }
+
+      .sidebar-nav {
+          padding: 8px 16px;
+      }
+
+      .nav-item {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 12px 16px;
+          margin: 2px 0;
+          border-radius: 8px;
+          text-decoration: none;
+          color: #6b7280;
+          font-size: 14px;
+          font-weight: 500;
+          cursor: pointer;
+          transition: all 0.2s ease;
+          border: none;
+          background: none;
+          width: 100%;
+          text-align: left;
+      }
+
+      .nav-item:hover {
+          background-color: #f3f4f6;
+          color: #374151;
+      }
+
+      .nav-item.active {
+          background-color: #ff6b35;
+          color: #ffffff;
+      }
+
+      .nav-item i {
+          font-size: 18px;
+          width: 20px;
+          text-align: center;
+      }
+
+      /* Main Content */
+      .main-content {
+          margin-left: 280px;
+          padding: 24px;
+          min-height: 100vh;
+      }
+
+      .content-header {
+          margin-bottom: 24px;
+      }
+
+      .content-title {
+          font-size: 28px;
+          font-weight: 700;
+          color: #111827;
+          margin: 0 0 8px 0;
+      }
+
+      .content-subtitle {
+          font-size: 16px;
+          color: #6b7280;
+          margin: 0;
+      }
+
+      /* Metrics Cards */
+      .metrics-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+          gap: 16px;
+          margin-bottom: 24px;
+      }
+
+      .metric-card {
+          background: #ffffff;
+          border: 1px solid #e5e7eb;
+          border-radius: 12px;
+          padding: 20px;
+          text-align: center;
+      }
+
+      .metric-value {
+          font-size: 24px;
+          font-weight: 700;
+          color: #111827;
+          margin-bottom: 4px;
+      }
+
+      .metric-label {
+          font-size: 14px;
+          color: #6b7280;
+          margin-bottom: 12px;
+      }
+
+      .metric-icon {
+          font-size: 20px;
+          color: #9ca3af;
+      }
+
+      /* Chart Cards */
+      .chart-card {
+          background: #ffffff;
+          border: 1px solid #e5e7eb;
+          border-radius: 12px;
+          padding: 24px;
+          margin-bottom: 24px;
+      }
+
+      .chart-title {
+          font-size: 20px;
+          font-weight: 600;
+          color: #111827;
+          margin: 0 0 8px 0;
+      }
+
+      .chart-subtitle {
+          font-size: 14px;
+          color: #6b7280;
+          margin: 0 0 20px 0;
+      }
+
+      .chart-container {
+          position: relative;
+          height: 300px;
+          width: 100%;
+      }
+
+      /* Revenue Summary */
+      .summary-item {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 12px 0;
+          border-bottom: 1px solid #f3f4f6;
+      }
+
+      .summary-item:last-child {
+          border-bottom: none;
+      }
+
+      .summary-label {
+          color: #6b7280;
+          font-size: 14px;
+      }
+
+      .summary-value {
+          color: #111827;
+          font-weight: 600;
+          font-size: 14px;
+      }
+
+      /* Mobile Responsiveness */
+      @media (max-width: 768px) {
+          .sidebar {
+              transform: translateX(-100%);
+              transition: transform 0.3s ease;
+          }
+
+          .sidebar.show {
+              transform: translateX(0);
+          }
+
+          .main-content {
+              margin-left: 0;
+              padding: 16px;
+          }
+
+          .mobile-toggle {
+              display: block;
+              position: fixed;
+              top: 16px;
+              left: 16px;
+              z-index: 1001;
+              background: #ffffff;
+              border: 1px solid #e5e7eb;
+              border-radius: 8px;
+              padding: 8px;
+              cursor: pointer;
+          }
+
+          .metrics-grid {
+              grid-template-columns: 1fr;
+          }
+      }
+
+      .mobile-toggle {
+          display: none;
+      }
+
+      .sidebar-overlay {
+          display: none;
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background: rgba(0, 0, 0, 0.5);
+          z-index: 999;
+      }
+
+      @media (max-width: 768px) {
+          .sidebar-overlay.show {
+              display: block;
+          }
+      }
+  </style>
+</head>
+<body>
+  <!-- Mobile Toggle Button -->
+  <button class="mobile-toggle" onclick="toggleSidebar()">
+      <i class="bi bi-list"></i>
+  </button>
+
+  <!-- Sidebar Overlay for Mobile -->
+  <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+  <!-- Sidebar -->
+  <nav class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+          <i class="bi bi-wallet2"></i>
+          <span>FinanceHub</span>
+      </div>
+      
+      <div class="sidebar-search">
+          <input type="text" placeholder="Search" />
+      </div>
+      
+      <div class="sidebar-nav">
+          <button class="nav-item" onclick="navigateTo('dashboard.html')">
+              <i class="bi bi-grid"></i>
+              <span>Dashboard</span>
+          </button>
+          <button class="nav-item active" onclick="navigateTo('general-ledger.html')">
+              <i class="bi bi-journal-text"></i>
+              <span>General Ledger</span>
+          </button>
+          <button class="nav-item" onclick="navigateTo('travel-management.html')">
+              <i class="bi bi-airplane"></i>
+              <span>Travel Management</span>
+          </button>
+          <button class="nav-item" onclick="navigateTo('accounts-receivable.html')">
+              <i class="bi bi-arrow-down-circle"></i>
+              <span>Accounts Receivable</span>
+          </button>
+          <button class="nav-item" onclick="navigateTo('accounts-payable.html')">
+              <i class="bi bi-arrow-up-circle"></i>
+              <span>Accounts Payable</span>
+          </button>
+          <button class="nav-item" onclick="navigateTo('asset-accounting.html')">
+              <i class="bi bi-building"></i>
+              <span>Asset Accounting</span>
+          </button>
+          <button class="nav-item" onclick="navigateTo('bank-accounting.html')">
+              <i class="bi bi-bank"></i>
+              <span>Bank Accounting</span>
+          </button>
+      </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+      <div class="content-header">
+          <h1 class="content-title">General Ledger Accounting</h1>
+          <p class="content-subtitle">Manage your payables and vendor payments</p>
+      </div>
+
+      <!-- Metrics Cards -->
+      <div class="metrics-grid">
+    <div class="metric-card">
+        <div class="metric-value" id="card-deposits">$0</div>
+        <div class="metric-label">Total Deposits</div>
+        <i class="fas fa-wallet metric-icon"></i>
+    </div>
+    <div class="metric-card">
+        <div class="metric-value" id="card-loans">$0</div>
+        <div class="metric-label">Total Loans</div>
+        <i class="fas fa-file-alt metric-icon"></i>
+    </div>
+    <div class="metric-card">
+        <div class="metric-value" id="card-investments">$0</div>
+        <div class="metric-label">Investments</div>
+        <i class="fas fa-chart-line metric-icon"></i>
+    </div>
+    <div class="metric-card">
+        <div class="metric-value" id="card-reserves">$0</div>
+        <div class="metric-label">Cash Reserves</div>
+        <i class="fas fa-dollar-sign metric-icon"></i>
+    </div>
+    <div class="metric-card">
+        <div class="metric-value" id="card-interest">$0</div>
+        <div class="metric-label">Interest Income</div>
+        <i class="fas fa-arrow-up metric-icon"></i>
+    </div>
+</div>
+
+
+      <!-- General Ledger Chart -->
+      <div class="chart-card">
+          <h3 class="chart-title">General Ledger Overview</h3>
+          <p class="chart-subtitle">Financial position and performance metrics</p>
+          <div class="chart-container">
+              <canvas id="generalLedgerChart"></canvas>
+          </div>
+      </div>
+
+      <!-- Revenue Summary -->
+      <!-- Revenue Summary -->
+<div class="chart-card">
+    <h3 class="chart-title">Revenue Summary</h3>
+    <div class="summary-item">
+        <span class="summary-label">Total income</span>
+        <span class="summary-value" id="summary-total-income">$0</span>
+    </div>
+    <div class="summary-item">
+        <span class="summary-label">Net income</span>
+        <span class="summary-value" id="summary-net-income">$0</span>
+    </div>
+    <div class="summary-item">
+        <span class="summary-label">Profit margin</span>
+        <span class="summary-value" id="summary-profit-margin">$0</span>
+    </div>
+</div>
+
+  </main>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+document.addEventListener('DOMContentLoaded', function () {
+    fetch('data.php')
+        .then(response => response.json())
+        .then(data => {
+            const ctx = document.getElementById('generalLedgerChart').getContext('2d');
+            const excluded = ['Total income', 'Net income', 'Profit margin'];
+
+const labels = data
+    .filter(item => !excluded.includes(item.category))
+    .map(item => item.category);
+
+const values = data
+    .filter(item => !excluded.includes(item.category))
+    .map(item => parseFloat(item.amount));
+
+            // Update Chart
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Amount ($)',
+                        data: values,
+                        backgroundColor: '#ff6b35',
+                        borderRadius: 6,
+                        borderSkipped: false,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#6b7280' }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#f3f4f6' },
+                            ticks: {
+                                color: '#6b7280',
+                                callback: function (value) {
+                                    return '$' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Update Cards
+            const map = {
+    'Deposits': 'card-deposits',
+    'Loans': 'card-loans',
+    'Investments': 'card-investments',
+    'Cash Reserves': 'card-reserves',
+    'Interest Income': 'card-interest',
+    'Total income': 'summary-total-income',
+    'Net income': 'summary-net-income',
+    'Profit margin': 'summary-profit-margin'
+};
+
+
+            data.forEach(entry => {
+                const cardId = map[entry.category];
+                if (cardId) {
+                    document.getElementById(cardId).textContent = `$${parseFloat(entry.amount).toLocaleString()}`;
+                }
+            });
+
+        })
+        .catch(error => console.error('Error loading chart data:', error));
+});
+</script>
+
+
+</body>
+</html>
